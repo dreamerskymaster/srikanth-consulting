@@ -26,7 +26,7 @@ version; it goes live on 6 November 2026.
 | `insights.html` | Excerpts from his LinkedIn writing |
 | `about.html` | Founder profile |
 | `portfolio.html` | Career history, frameworks, engagements, awards, gallery |
-| `contact.html` | Enquiry form (consent checkbox, delivered by FormSubmit) and contact details |
+| `contact.html` | Enquiry form (consent checkbox, delivered by Web3Forms) and contact details |
 | `thanks.html` | Shown after an enquiry is sent (`noindex`) |
 | `onepager.html` | Printable A4 leave-behind; source of `srikanth-kalyanasundaram-onepager.pdf` |
 | `privacy.html`, `terms.html` | DPDP Act 2023 privacy notice and terms of use |
