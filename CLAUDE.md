@@ -19,8 +19,8 @@ CSS and JavaScript. No framework, no build step, no dependencies. Live at **http
 - `insights.html`, selected excerpts from his own LinkedIn writing
 - `about.html`, founder profile
 - `portfolio.html`, career history, frameworks, engagements, awards, session gallery
-- `contact.html`, enquiry form (required consent checkbox) plus contact methods; posts to FormSubmit
-- `thanks.html`, where FormSubmit returns visitors after an enquiry (`noindex`)
+- `contact.html`, enquiry form (required consent checkbox) plus contact methods; posts to Web3Forms
+- `thanks.html`, where Web3Forms returns visitors after an enquiry (`noindex`)
 - `onepager.html`, print-first A4 leave-behind, source for `srikanth-kalyanasundaram-onepager.pdf`
 - `privacy.html`, DPDP Act 2023 privacy notice; `terms.html`, terms of use and grievances
 - `404.html`, not-found page; uses root-relative links because it is served at any path
@@ -101,14 +101,19 @@ practice names, titles, structured data, FAQ, one-pager) and fails loudly if any
   Webmaster Tools (imported from Search Console) both have the site and `sitemap.xml`.
 
 ## Contact form
-With JavaScript, `js/main.js` sends it to FormSubmit's AJAX endpoint (`/ajax/mtmdselflove@gmail.com`, no
-captcha page) with a 15 s timeout; if that fails it keeps the text and shows an "Email your enquiry" button
-(a prefilled mailto). FormSubmit was down with HTTP 522 from 3 to at least 5 November 2026, which is why.
-Without JavaScript the form posts directly to `https://formsubmit.co/mtmdselflove@gmail.com`,
-a free service with no account, and FormSubmit redirects to `/thanks`. The first submission from the
-live site sends an "Activate Form" email to that inbox; someone must click it once before enquiries are
-delivered. `_honey` is a spam honeypot; `_template=table` formats the email. The privacy notice names
-FormSubmit and Gmail as the services that handle enquiries.
+The form posts to Web3Forms (`https://api.web3forms.com/submit`), a form-to-email service on the free plan
+(250 submissions a month). The public `access_key` hidden input in `contact.html` is a placeholder
+(`WEB3FORMS_ACCESS_KEY_PLACEHOLDER`) until the key is created. With JavaScript, `js/main.js` posts the form
+to that endpoint with a 15 s timeout; `success: true` in the JSON reply sends the visitor to `/thanks`. If
+the service fails or is slow, it keeps the text and shows an "Email your enquiry" button (a prefilled
+mailto). Without JavaScript the form posts to the same endpoint and Web3Forms redirects to `/thanks` via
+the `redirect` hidden input. `subject`, `from_name` and `redirect` are hidden inputs; `botcheck` is the
+spam honeypot. Web3Forms keeps submission data for up to three years by default (see
+https://web3forms.com/privacy), and the privacy notice names Web3Forms and Gmail as the services that
+handle enquiries.
+
+History: the form used FormSubmit (formsubmit.co) until 4 December 2026. That service was down with HTTP
+522 from 3 to at least 10 November 2026, which is why the switch was planned.
 
 ## Design system
 - Colours: `--ink` navy `#14202e`, `--ivory` `#f7f4ec`, `--brass` accent `#b5893f`, plus greys.
@@ -125,14 +130,14 @@ pass and a full SEO and AI-search pass. GitHub Pages is off.
   a raw push to `main` again exposed `CLAUDE.md`, `README.md` and `tools/`; a later `tools/launch.sh` fixed
   it (checked 23 November: those paths return 404).
 - Search Console and Bing have the site and its sitemap (see SEO and AI search).
-- Contact form: FormSubmit was down 3 to 10 November. On 21 November a test enquiry triggered the one-time
-  "Activate Form" email in mtmdselflove@gmail.com; until the owner clicks it, visitors see the email fallback.
+- Contact form history: it used FormSubmit, which was down 3 to 10 November; it moved to Web3Forms on
+  4 December 2026 (see that entry below).
 - Brand: chosen on 17 November; it goes on the site with `tools/launch.sh "<Brand>"` once the trade mark
   application is filed (not filed yet). The name stays out of this public repo until then.
 - The AI readiness-check chatbot is a separate private project (backed up to a private GitHub repo on
   21 November). It is not linked from this site until the owner approves it.
 
-**24 November 2026, legal and accessibility pass (PR #14):** privacy notice (FormSubmit keeps submissions 30 days,
+**24 November 2026, legal and accessibility pass (PR #14):** privacy notice (history: FormSubmit kept submissions 30 days, replaced by Web3Forms on 4 December 2026;
 security, deleting your data, adults-only form and college-shared student data), terms (credits for photos, the
 Leadership Spotlight cover and the AI illustrations; cancellation and refunds per written proposal; a named grievance
 officer, which the footer "Grievances" link now opens), contact-form consent text, claims reworded ("two decades in HR",
@@ -149,9 +154,23 @@ anywhere my company name"); Aarambh removed too (his second reply: it was built 
 tied to the email address, so the brand does not need a new activation); 2-Step Verification is on for the business
 Gmail; payment terms are no advance or 50% advance, balance on completion, no automatic refund (the site promises none).
 
+**4 December 2026, contact form moved to Web3Forms:** `contact.html` now posts to
+`https://api.web3forms.com/submit` with the hidden fields `access_key`, `subject`, `from_name`, `redirect`
+and a `botcheck` honeypot; `js/main.js` posts the same form with `fetch`, treats `success: true` as success
+and keeps the 15 s timeout and prefilled-email fallback. `privacy.html` (and the generated `llms-full.txt`)
+now describe Web3Forms and its up-to-three-year default retention;
+`README.md`, this file and `tools/launch.sh` are updated. **The access key is a placeholder**
+(`WEB3FORMS_ACCESS_KEY_PLACEHOLDER`) until it is created:
+1. Create a free access key at https://web3forms.com/ using the business inbox (mtmdselflove@gmail.com).
+2. Open the confirmation email Web3Forms sends there and confirm the address.
+3. Copy the key and paste it into the `access_key` hidden input in `contact.html`, replacing
+   `WEB3FORMS_ACCESS_KEY_PLACEHOLDER`.
+4. Commit, merge and run `tools/launch.sh`, then send one test enquiry and check it reaches the inbox.
+
 ## Pending
-1. **Activate the contact form:** the owner clicks "Activate Form" in the mtmdselflove@gmail.com inbox,
-   then send one more test enquiry and check it arrives.
+1. **Create the Web3Forms access key:** at https://web3forms.com/ using mtmdselflove@gmail.com, confirm
+   the email, then paste the key into `contact.html` (replace `WEB3FORMS_ACCESS_KEY_PLACEHOLDER`), redeploy,
+   and send one test enquiry to check it arrives.
 2. **Search Console:** add mtmdselflove@gmail.com as an owner (Settings, Users and permissions), if not done.
    Keep the verification meta tag in `index.html` and `googled2da2ffa5502e466.html`.
 3. **Google Business Profile** (the owner's own step, signed in as mtmdselflove@gmail.com): finish

@@ -97,10 +97,10 @@
     reveals.forEach(function(el){ el.classList.add('in'); });
   }
 
-  // Contact form. Without JavaScript it posts straight to FormSubmit (the form's action).
-  // With JavaScript it sends through FormSubmit's AJAX endpoint (no captcha page) and, if
-  // FormSubmit is down or slow, keeps the visitor's text and offers a prefilled email instead,
-  // so an enquiry is never lost to an error page.
+  // Contact form. Without JavaScript it posts straight to Web3Forms (the form's action).
+  // With JavaScript it posts the same form to Web3Forms' API and, if the service is down or
+  // slow, keeps the visitor's text and offers a prefilled email instead, so an enquiry is
+  // never lost to an error page. The access key is read from the form's hidden input.
   var form = document.querySelector('#lead-form');
   if(form){
     var TO = 'mtmdselflove@gmail.com';
@@ -136,15 +136,15 @@
     form.addEventListener('submit', function(e){
       if(!window.fetch || !window.FormData) { setBtn(true); return; } // old browsers: normal post
       e.preventDefault();
-      if(form.elements._honey && form.elements._honey.value){ window.location.href = '/thanks'; return; }
+      if(form.elements.botcheck && form.elements.botcheck.checked){ window.location.href = '/thanks'; return; }
       setBtn(true);
       var ctrl = window.AbortController ? new AbortController() : null;
       var timer = setTimeout(function(){ if(ctrl) ctrl.abort(); }, 15000);
-      fetch('https://formsubmit.co/ajax/' + TO, {
+      fetch('https://api.web3forms.com/submit', {
         method: 'POST', headers: { 'Accept': 'application/json' }, body: new FormData(form),
         signal: ctrl ? ctrl.signal : undefined
       }).then(function(r){
-        return r.ok ? r.json() : null;
+        return r.json().catch(function(){ return null; });
       }).then(function(d){
         clearTimeout(timer);
         if(d && (d.success === true || d.success === 'true')){ window.location.href = '/thanks'; }
