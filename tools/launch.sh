@@ -65,7 +65,7 @@ for p in "" about program for-colleges for-corporates posh advisory benefits ins
   printf "  /%-16s %s\n" "$p" "$(curl -s -o /dev/null -w '%{http_code}' "$SITE/$p")"
 done
 curl -s "$SITE/" | grep -q 'id="practices"' && echo "  Four practices: live" || echo "  Four practices: NOT FOUND"
-curl -s "$SITE/contact" | grep -q 'formsubmit.co' && echo "  Contact form: wired" || echo "  Contact form: NOT WIRED"
+curl -s "$SITE/contact" | grep -q 'api.web3forms.com' && echo "  Contact form: wired" || echo "  Contact form: NOT WIRED"
 
 KEY=$(ls "$REPO" | grep -E '^[0-9a-f]{32}\.txt$' | head -1 | sed 's/\.txt$//' || true)
 if [ -n "$KEY" ]; then
@@ -79,8 +79,9 @@ fi
 cat <<'EOF'
 
 Follow-ups:
-  1. Contact form: send one test enquiry from https://srikanthk.pages.dev/contact. FormSubmit emails
-     mtmdselflove@gmail.com an "Activate Form" link; click it once, then send a second test.
+  1. Contact form: create the Web3Forms access key at https://web3forms.com/ with
+     mtmdselflove@gmail.com, confirm the email, then paste the key into contact.html (access_key),
+     redeploy, and send one test enquiry from https://srikanthk.pages.dev/contact.
   2. Google Search Console: add the URL-prefix property https://srikanthk.pages.dev/, verify with the
      HTML tag (add the tag to index.html and redeploy with tools/launch.sh), then submit sitemap.xml.
      Add mtmdselflove@gmail.com as an owner. Bing Webmaster Tools can import from Search Console.

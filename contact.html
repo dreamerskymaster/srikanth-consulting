@@ -164,13 +164,14 @@ if(s.motion==='reduce')d.setAttribute('data-motion','reduce');}catch(e){}})();
     <div>
       <span class="eyebrow">Send an enquiry</span>
       <h2 style="margin-bottom:24px">Start the conversation</h2>
-      <!-- Enquiries are delivered by FormSubmit (formsubmit.co, free, no account) to the business inbox.
-           The first submission from the live site sends an "Activate Form" email to that inbox; click it once. -->
-      <form class="form-grid" id="lead-form" action="https://formsubmit.co/mtmdselflove@gmail.com" method="POST">
-        <input type="hidden" name="_subject" value="New website enquiry">
-        <input type="hidden" name="_template" value="table">
-        <input type="hidden" name="_next" value="https://srikanthk.pages.dev/thanks">
-        <input type="text" name="_honey" tabindex="-1" autocomplete="off" aria-hidden="true" style="position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden">
+      <!-- Enquiries are delivered by Web3Forms (web3forms.com, free plan, no server needed) to the business inbox.
+           The access key below is public by design; replace the placeholder once the key is created. -->
+      <form class="form-grid" id="lead-form" action="https://api.web3forms.com/submit" method="POST">
+        <input type="hidden" name="access_key" value="WEB3FORMS_ACCESS_KEY_PLACEHOLDER">
+        <input type="hidden" name="subject" value="New enquiry from srikanthk.pages.dev">
+        <input type="hidden" name="from_name" value="Srikanth K consulting website">
+        <input type="hidden" name="redirect" value="https://srikanthk.pages.dev/thanks">
+        <input type="checkbox" name="botcheck" tabindex="-1" autocomplete="off" aria-hidden="true" style="display:none">
         <div class="field">
           <label for="name">Your name</label>
           <input id="name" name="name" type="text" required autocomplete="name">
@@ -201,7 +202,7 @@ if(s.motion==='reduce')d.setAttribute('data-motion','reduce');}catch(e){}})();
           <label for="msg">What are you hoping to achieve?</label>
           <textarea id="msg" name="msg" rows="4"></textarea>
         </div>
-        <p class="form-note">Only your name and email are needed to reply; everything else is optional. Your enquiry is delivered by FormSubmit to our Gmail inbox. Please be 18 or over; if you are under 18, ask a parent, guardian or your college to contact us.</p>
+        <p class="form-note">Only your name and email are needed to reply; everything else is optional. Your enquiry is delivered by Web3Forms to our Gmail inbox. Please be 18 or over; if you are under 18, ask a parent, guardian or your college to contact us.</p>
         <label class="consent"><input type="checkbox" name="consent" required><span>I agree that Srikanth Kalyanasundaram may use these details only to reply to my enquiry. I can withdraw this consent or have the details deleted at any time by writing to mtmdselflove@gmail.com. See the <a href="privacy.html">privacy notice</a>.</span></label>
         <button type="submit" class="btn btn-primary">Send enquiry</button>
       </form>

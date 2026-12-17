@@ -97,10 +97,11 @@
     reveals.forEach(function(el){ el.classList.add('in'); });
   }
 
-  // Contact form. Without JavaScript it posts straight to FormSubmit (the form's action).
-  // With JavaScript it sends through FormSubmit's AJAX endpoint (no captcha page) and, if
-  // FormSubmit is down or slow, keeps the visitor's text and offers a prefilled email instead,
-  // so an enquiry is never lost to an error page.
+  // Contact form. Without JavaScript it posts straight to Web3Forms (the form's action).
+  // With JavaScript it posts the same form to Web3Forms' API. If the service is slow, down, or
+  // the access key has not been set yet, the visitor's text is kept and three ways to email it
+  // are offered instead (email app, Gmail in the browser, copy), because a mailto link alone
+  // does nothing on a computer with no mail app set up. An enquiry is never lost to an error page.
   var form = document.querySelector('#lead-form');
   if(form){
     var TO = 'mtmdselflove@gmail.com';
@@ -108,11 +109,23 @@
       var b = form.querySelector('button[type="submit"]');
       if(b){ b.disabled = busy; b.textContent = busy ? 'Sending...' : 'Send enquiry'; }
     };
-    var fallback = function(){
+    var keyReady = function(){
+      var k = form.elements.access_key ? form.elements.access_key.value : '';
+      return !!k && k.indexOf('PLACEHOLDER') === -1;
+    };
+    var copyText = function(text, done){
+      if(navigator.clipboard && navigator.clipboard.writeText){
+        navigator.clipboard.writeText(text).then(function(){ done(true); }, function(){ done(false); });
+      } else { done(false); }
+    };
+    var fallback = function(notReady){
       var v = function(n){ var el = form.elements[n]; return el && el.value ? el.value.trim() : ''; };
+      var subject = 'Website enquiry';
       var body = 'Name: ' + v('name') + '\nOrganisation: ' + v('org') + '\nEmail: ' + v('email') +
         '\nPhone: ' + v('phone') + '\nEnquiring as: ' + v('role') + '\n\n' + v('msg').slice(0, 1500);
-      var href = 'mailto:' + TO + '?subject=' + encodeURIComponent('Website enquiry') + '&body=' + encodeURIComponent(body);
+      var enc = encodeURIComponent;
+      var mailto = 'mailto:' + TO + '?subject=' + enc(subject) + '&body=' + enc(body);
+      var gmail = 'https://mail.google.com/mail/?view=cm&fs=1&to=' + enc(TO) + '&su=' + enc(subject) + '&body=' + enc(body);
       var box = document.getElementById('form-fallback');
       if(!box){
         box = document.createElement('div');
@@ -124,37 +137,72 @@
       }
       box.textContent = '';
       var p = document.createElement('p');
-      p.textContent = 'Sorry, the form could not be sent just now. Your message is still here. Please send it by email instead; it opens ready to go.';
-      var a = document.createElement('a');
-      a.className = 'btn btn-primary';
-      a.href = href;
-      a.textContent = 'Email your enquiry';
-      a.style.marginTop = '.75rem';
-      box.appendChild(p); box.appendChild(a);
+      p.textContent = (notReady ? 'The form is not switched on just yet. ' : 'Sorry, the form could not be sent just now. ') +
+        'Your message is still here. Please send it by email instead, using whichever option suits your device. It is ready to go.';
+      box.appendChild(p);
+      var row = document.createElement('div');
+      row.className = 'btn-row';
+      row.style.marginTop = '.75rem';
+      var a1 = document.createElement('a');
+      a1.className = 'btn btn-primary'; a1.href = mailto; a1.textContent = 'Open in my email app';
+      var a2 = document.createElement('a');
+      a2.className = 'btn btn-ghost'; a2.href = gmail; a2.target = '_blank'; a2.rel = 'noopener'; a2.textContent = 'Open in Gmail';
+      row.appendChild(a1); row.appendChild(a2);
+      if(navigator.clipboard && navigator.clipboard.writeText){
+        var c = document.createElement('button');
+        c.type = 'button'; c.className = 'btn btn-ghost'; c.textContent = 'Copy message';
+        c.addEventListener('click', function(){
+          copyText('To: ' + TO + '\nSubject: ' + subject + '\n\n' + body, function(ok){
+            c.textContent = ok ? 'Copied. Paste it into an email to ' + TO : 'Could not copy';
+          });
+        });
+        row.appendChild(c);
+      }
+      box.appendChild(row);
+      var q = document.createElement('p');
+      q.style.marginTop = '.75rem';
+      q.textContent = 'Or write to ' + TO + ' from any email account.';
+      box.appendChild(q);
       setBtn(false);
     };
     form.addEventListener('submit', function(e){
       if(!window.fetch || !window.FormData) { setBtn(true); return; } // old browsers: normal post
       e.preventDefault();
-      if(form.elements._honey && form.elements._honey.value){ window.location.href = '/thanks'; return; }
+      if(form.elements.botcheck && form.elements.botcheck.checked){ window.location.href = '/thanks'; return; }
+      if(!keyReady()){ fallback(true); return; }
       setBtn(true);
       var ctrl = window.AbortController ? new AbortController() : null;
       var timer = setTimeout(function(){ if(ctrl) ctrl.abort(); }, 15000);
-      fetch('https://formsubmit.co/ajax/' + TO, {
+      fetch('https://api.web3forms.com/submit', {
         method: 'POST', headers: { 'Accept': 'application/json' }, body: new FormData(form),
         signal: ctrl ? ctrl.signal : undefined
       }).then(function(r){
-        return r.ok ? r.json() : null;
+        return r.json().catch(function(){ return null; });
       }).then(function(d){
         clearTimeout(timer);
         if(d && (d.success === true || d.success === 'true')){ window.location.href = '/thanks'; }
-        else { fallback(); }
-      }).catch(function(){ clearTimeout(timer); fallback(); });
+        else { fallback(false); }
+      }).catch(function(){ clearTimeout(timer); fallback(false); });
     });
     // Re-enable the button if the visitor comes back with the browser's Back button.
     window.addEventListener('pageshow', function(){
       var btn = form.querySelector('button[type="submit"]');
       if(btn){ btn.disabled = false; btn.textContent = 'Send enquiry'; }
     });
+  }
+
+  // Email address on the contact page: add a Copy button, since a mailto link does nothing on a
+  // computer with no mail app set up.
+  var mailLink = document.querySelector('.contact-info a[href^="mailto:"]');
+  if(mailLink && navigator.clipboard && navigator.clipboard.writeText){
+    var cb = document.createElement('button');
+    cb.type = 'button'; cb.className = 'btn btn-ghost'; cb.textContent = 'Copy';
+    cb.style.cssText = 'margin-left:.6rem;padding:.2rem .7rem;font-size:.85rem;min-height:0';
+    cb.setAttribute('aria-label', 'Copy the email address');
+    cb.addEventListener('click', function(){
+      var addr = mailLink.getAttribute('href').replace('mailto:', '').split('?')[0];
+      navigator.clipboard.writeText(addr).then(function(){ cb.textContent = 'Copied'; }, function(){ cb.textContent = 'Could not copy'; });
+    });
+    mailLink.parentNode.appendChild(cb);
   }
 })();
