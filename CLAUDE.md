@@ -103,17 +103,24 @@ practice names, titles, structured data, FAQ, one-pager) and fails loudly if any
 ## Contact form
 The form posts to Web3Forms (`https://api.web3forms.com/submit`), a form-to-email service on the free plan
 (250 submissions a month). The public `access_key` hidden input in `contact.html` is a placeholder
-(`WEB3FORMS_ACCESS_KEY_PLACEHOLDER`) until the key is created. With JavaScript, `js/main.js` posts the form
-to that endpoint with a 15 s timeout; `success: true` in the JSON reply sends the visitor to `/thanks`. If
-the service fails or is slow, it keeps the text and shows an "Email your enquiry" button (a prefilled
-mailto). Without JavaScript the form posts to the same endpoint and Web3Forms redirects to `/thanks` via
-the `redirect` hidden input. `subject`, `from_name` and `redirect` are hidden inputs; `botcheck` is the
-spam honeypot. Web3Forms keeps submission data for up to three years by default (see
+(`WEB3FORMS_ACCESS_KEY_PLACEHOLDER`) until the key is created; `tools/set-form-key.sh <key>` swaps it in through
+a PR. With JavaScript, `js/main.js` posts the form to that endpoint with a 15 s timeout; `success: true` in the
+JSON reply sends the visitor to `/thanks`. **While the key is still the placeholder, or if the service fails or
+is slow, the visitor's text is kept and three ways to email it appear: "Open in my email app" (mailto), "Open in
+Gmail" (a mail.google.com compose link, which works with no mail app) and "Copy message".** The Email row on the
+page also gets a Copy button. (A plain mailto link does nothing on a computer with no mail app set up; that was
+half of the "email not working" complaint on 16 December 2026.) Without JavaScript the form posts to the same
+endpoint and Web3Forms redirects to `/thanks` via the `redirect` hidden input; with the placeholder that no-JS
+path shows a Web3Forms error page, so set the key soon. `subject`, `from_name` and `redirect` are hidden inputs;
+`botcheck` is the spam honeypot. Web3Forms keeps submission data for up to three years by default (see
 https://web3forms.com/privacy), and the privacy notice names Web3Forms and Gmail as the services that
-handle enquiries.
+handle enquiries. Web3Forms refuses calls that are not from a browser, so the only real test is a submit from
+the live page (a curl returns 403).
 
-History: the form used FormSubmit (formsubmit.co) until 4 December 2026. That service was down with HTTP
-522 from 3 to at least 10 November 2026, which is why the switch was planned.
+History: the form used FormSubmit (formsubmit.co) until 4 December 2026. FormSubmit was down with HTTP 522 from
+3 to at least 10 November 2026, and on 16 December 2026 its endpoint accepted the connection but never answered a
+POST (30 s and 75 s timeouts), and nobody ever clicked its "Activate Form" email, so the live form only ever showed
+the email fallback.
 
 ## Design system
 - Colours: `--ink` navy `#14202e`, `--ivory` `#f7f4ec`, `--brass` accent `#b5893f`, plus greys.
@@ -163,14 +170,19 @@ now describe Web3Forms and its up-to-three-year default retention;
 (`WEB3FORMS_ACCESS_KEY_PLACEHOLDER`) until it is created:
 1. Create a free access key at https://web3forms.com/ using the business inbox (mtmdselflove@gmail.com).
 2. Open the confirmation email Web3Forms sends there and confirm the address.
-3. Copy the key and paste it into the `access_key` hidden input in `contact.html`, replacing
-   `WEB3FORMS_ACCESS_KEY_PLACEHOLDER`.
-4. Commit, merge and run `tools/launch.sh`, then send one test enquiry and check it reaches the inbox.
+3. Run `tools/set-form-key.sh <key>` (it swaps the key into `contact.html` through a PR; the key is public by design).
+4. Merge, run `tools/launch.sh`, then send one test enquiry from the live page and check it reaches the inbox.
+
+**16 December 2026, form fix:** FormSubmit's server never answered a POST (see Contact form), so the live form only ever
+showed the email fallback. `js/main.js` now skips the network call while the key is a placeholder and shows the email
+options at once, and the fallback gained "Open in Gmail" and "Copy message" (a mailto link alone does nothing without a
+mail app). The Web3Forms key is still needed: Appa creates it with the business inbox (the key mail goes to
+mtmdselflove@gmail.com, which Ajith cannot read).
 
 ## Pending
 1. **Create the Web3Forms access key:** at https://web3forms.com/ using mtmdselflove@gmail.com, confirm
-   the email, then paste the key into `contact.html` (replace `WEB3FORMS_ACCESS_KEY_PLACEHOLDER`), redeploy,
-   and send one test enquiry to check it arrives.
+   the email, then run `tools/set-form-key.sh <key>`, merge, run `tools/launch.sh`, and send one test enquiry
+   from the live page to check it arrives. Until then visitors get the email options only.
 2. **Search Console:** add mtmdselflove@gmail.com as an owner (Settings, Users and permissions), if not done.
    Keep the verification meta tag in `index.html` and `googled2da2ffa5502e466.html`.
 3. **Google Business Profile** (the owner's own step, signed in as mtmdselflove@gmail.com): finish
